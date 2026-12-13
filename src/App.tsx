@@ -139,6 +139,8 @@ export function App() {
   }));
   const [contactExpr, setContactExpr] = useState<"neutral" | "curious" | "happy">("neutral");
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -192,11 +194,43 @@ export function App() {
     setTilt({ x, y });
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
-    setContactExpr("happy");
-    e.currentTarget.reset();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    setSending(true);
+    setSendError("");
+    setSubmitted(false);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          message: formData.get("message"),
+          _subject: "New Portfolio Contact Message",
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to send message");
+      setSubmitted(true);
+      setContactExpr("happy");
+      form.reset();
+    } catch {
+      setContactExpr("curious");
+      setSendError("Could not send message. Please try emailing directly.");
+    } finally {
+      window.clearTimeout(timeoutId);
+      setSending(false);
+    }
   };
 
   return (
@@ -262,7 +296,7 @@ export function App() {
             >
               Contact
             </a>
-            <a href="/resume.pdf" download="Dhanuesh_S_Resume.pdf">
+            <a href="/resume/Dhanuesh_Resume.pdf" download="Dhanuesh_Resume.pdf">
               Resume
             </a>
           </nav>
@@ -497,26 +531,39 @@ export function App() {
                 <input
                   className="input"
                   type="text"
+                  name="name"
                   placeholder="Your name"
                   required
                 />
                 <input
                   className="input"
                   type="email"
+                  name="email"
                   placeholder="Your email"
                   required
                 />
                 <textarea
                   className="textarea"
+                  name="message"
                   placeholder="Tell me about your project"
                   required
                 />
-                <button type="submit" className="btn btn-lime" style={{ width: "fit-content" }}>
-                  Send message <Send size={16} />
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="btn btn-lime"
+                  style={{ width: "fit-content", opacity: sending ? 0.7 : 1 }}
+                >
+                  {sending ? "Sending..." : "Send message"} <Send size={16} />
                 </button>
                 {submitted && (
-                  <p style={{ color: "#c5f36a", fontSize: 14 }}>
-                    Message recorded. Thank you for reaching out.
+                  <p style={{ color: "#f7f5f0", fontSize: 14 }}>
+                    Message sent! Thank you for reaching out.
+                  </p>
+                )}
+                {sendError && (
+                  <p style={{ color: "#f7f5f0", fontSize: 14 }}>
+                    {sendError}
                   </p>
                 )}
               </form>
@@ -638,8 +685,8 @@ export function App() {
               )}
             </button>
             <a
-              href="/resume.pdf"
-              download="Dhanuesh_S_Resume.pdf"
+              href="/resume/Dhanuesh_Resume.pdf"
+              download="Dhanuesh_Resume.pdf"
               style={{
                 display: "flex",
                 alignItems: "center",
