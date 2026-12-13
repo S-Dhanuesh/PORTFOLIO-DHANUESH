@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "coderabbit-autofix": {
+      "source": "coderabbitai/skills",
+      "sourceType": "github",
+      "skillPath": "skills/coderabbit-autofix/SKILL.md",
+      "computedHash": "b17d7a82c4659c1a112071cf76dff11ea563a065f5d11810f2059207e8c91d34"
+    },
+    "coderabbit-config": {
+      "source": "coderabbitai/skills",
+      "sourceType": "github",
+      "skillPath": "skills/coderabbit-config/SKILL.md",
+      "computedHash": "b2449c162b468168154b608b0f0cbaf1c3d032926c33fc537a8ae9f30c5346d9"
+    },
+    "coderabbit-review": {
+      "source": "coderabbitai/skills",
+      "sourceType": "github",
+      "skillPath": "skills/coderabbit-review/SKILL.md",
+      "computedHash": "86f470f8e8c4510b6abbb5d356eb994150592bef084ff721cf8e7374a96c11fa"
+    },
+    "coderabbit-secure": {
+      "source": "coderabbitai/skills",
+      "sourceType": "github",
+      "skillPath": "skills/coderabbit-secure/SKILL.md",
+      "computedHash": "381289e84b82957e3fa219b63326ab65a2340b8aa745b3a2e8cbbf8fc09a0ba5"
+    }
+  }
+}
